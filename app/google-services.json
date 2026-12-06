@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "69774937241",
+    "project_id": "marketplace-3e75a",
+    "storage_bucket": "marketplace-3e75a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:69774937241:android:7855adb7d949ee0beb7c08",
+        "android_client_info": {
+          "package_name": "mx.edu.utez.marketplace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8geBQeV8dSxdsEeGsrDcoyIKS9BgNSyc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
