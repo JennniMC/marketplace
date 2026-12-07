@@ -34,12 +34,23 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Inicia sesión o crea una cuenta para continuar",
+            text = if (loginViewModel.esModoRegistro) "Crea tu cuenta nueva" else "Inicia sesión para continuar",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(28.dp))
+
+        if (loginViewModel.esModoRegistro) {
+            OutlinedTextField(
+                value = loginViewModel.nombre,
+                onValueChange = { loginViewModel.nombre = it },
+                label = { Text("Nombre completo") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         OutlinedTextField(
             value = loginViewModel.email,
@@ -77,23 +88,35 @@ fun LoginScreen(
             CircularProgressIndicator()
         } else {
             Button(
-                onClick = { loginViewModel.iniciarSesion(onLoginSuccess) },
+                onClick = {
+                    if (loginViewModel.esModoRegistro) {
+                        loginViewModel.registrarUsuario(onLoginSuccess)
+                    } else {
+                        loginViewModel.iniciarSesion(onLoginSuccess)
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
             ) {
-                Text("Iniciar sesión")
+                Text(if (loginViewModel.esModoRegistro) "Registrarme" else "Iniciar sesión")
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedButton(
-                onClick = { loginViewModel.registrarUsuario(onLoginSuccess) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
+            TextButton(
+                onClick = {
+                    loginViewModel.esModoRegistro = !loginViewModel.esModoRegistro
+                    loginViewModel.errorMessage = null
+                },
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Crear cuenta nueva")
+                Text(
+                    if (loginViewModel.esModoRegistro)
+                        "¿Ya tienes cuenta? Inicia sesión"
+                    else
+                        "¿No tienes cuenta? Regístrate aquí"
+                )
             }
         }
     }

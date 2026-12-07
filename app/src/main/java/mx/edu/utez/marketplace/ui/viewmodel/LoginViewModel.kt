@@ -4,19 +4,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.google.firebase.auth.FirebaseAuth
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+import mx.edu.utez.marketplace.data.model.Usuario
+import mx.edu.utez.marketplace.data.repository.AuthRepository
 
 class LoginViewModel : ViewModel() {
 
-    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
-
+    var nombre by mutableStateOf("")
     var email by mutableStateOf("")
     var password by mutableStateOf("")
+    var esModoRegistro by mutableStateOf(false)
+
     var isLoading by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
+    var usuarioActual by mutableStateOf<Usuario?>(null)
+    var tokenSesion by mutableStateOf<String?>(null)
 
     fun haySesionActiva(): Boolean {
-        return auth.currentUser != null
+        return usuarioActual != null || !tokenSesion.isNullOrBlank()
     }
 
     fun iniciarSesion(onSuccess: () -> Unit) {
@@ -25,41 +31,47 @@ class LoginViewModel : ViewModel() {
             return
         }
 
-        isLoading = true
-        errorMessage = null
-
-        auth.signInWithEmailAndPassword(email.trim(), password)
-            .addOnCompleteListener { task ->
+        viewModelScope.launch {
+            isLoading = true
+            errorMessage = null
+            try {
+                val respuesta = AuthRepository.login(email.trim(), password)
+                usuarioActual = respuesta.usuario ?: Usuario(email = email.trim())
+                tokenSesion = respuesta.token
+                onSuccess()
+            } catch (e: Exception) {
+                errorMessage = "No se pudo iniciar sesión: ${e.localizedMessage ?: "Error de conexión"}"
+            } finally {
                 isLoading = false
-                if (task.isSuccessful) {
-                    onSuccess()
-                } else {
-                    errorMessage = task.exception?.localizedMessage ?: "Error al iniciar sesión"
-                }
             }
+        }
     }
 
     fun registrarUsuario(onSuccess: () -> Unit) {
-        if (email.isBlank() || password.length < 6) {
-            errorMessage = "Usa un correo válido y contraseña de al menos 6 caracteres"
+        if (nombre.isBlank() || email.isBlank() || password.length < 6) {
+            errorMessage = "Completa tu nombre, correo y una contraseña de mínimo 6 caracteres"
             return
         }
 
-        isLoading = true
-        errorMessage = null
-
-        auth.createUserWithEmailAndPassword(email.trim(), password)
-            .addOnCompleteListener { task ->
+        viewModelScope.launch {
+            isLoading = true
+            errorMessage = null
+            try {
+                val respuesta = AuthRepository.registrar(nombre.trim(), email.trim(), password)
+                usuarioActual = respuesta.usuario ?: Usuario(nombre = nombre.trim(), email = email.trim())
+                tokenSesion = respuesta.token
+                onSuccess()
+            } catch (e: Exception) {
+                errorMessage = "Error al registrar cuenta: ${e.localizedMessage ?: "Error de conexión"}"
+            } finally {
                 isLoading = false
-                if (task.isSuccessful) {
-                    onSuccess()
-                } else {
-                    errorMessage = task.exception?.localizedMessage ?: "Error al registrar cuenta"
-                }
             }
+        }
     }
 
     fun cerrarSesion() {
-        auth.signOut()
+        usuarioActual = null
+        tokenSesion = null
+        password = ""
     }
 }
