@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.gms.google-services")
 }
 
 android {
@@ -35,17 +34,14 @@ android {
         compose = true
     }
 }
-
 dependencies {
+    implementation("androidx.compose.material:material-icons-extended")
     // Navegación y ViewModel en Compose
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
-// Firebase (Auth, Firestore, Storage)
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
-    implementation("com.google.firebase:firebase-auth-ktx")
-    implementation("com.google.firebase:firebase-firestore-ktx")
-    implementation("com.google.firebase:firebase-storage-ktx")
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
 // Google Maps Compose y GPS
     implementation("com.google.maps.android:maps-compose:6.4.1")
@@ -53,6 +49,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
 // Coil 3 (igual que en su clase r4e)
+    implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
     implementation(platform(libs.androidx.compose.bom))
