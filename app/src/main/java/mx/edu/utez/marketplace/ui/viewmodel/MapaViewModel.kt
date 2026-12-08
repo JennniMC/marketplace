@@ -11,12 +11,11 @@ import com.google.android.gms.maps.model.LatLng
 
 class MapaViewModel : ViewModel() {
 
-    // Coordenadas por defecto: UTEZ (Emiliano Zapata, Morelos)
-    val ubicacionDefault = LatLng(18.8504, -99.2007)
+    val ubicacionDefault = LatLng(18.9242, -99.2216)
 
     var ubicacionSeleccionada by mutableStateOf(ubicacionDefault)
     var tienePermisoUbicacion by mutableStateOf(false)
-    var mensajeEstado by mutableStateOf("Toca el mapa para fijar el punto de entrega")
+    var mensajeEstado by mutableStateOf("Toca cualquier punto del mapa para fijar la entrega")
 
     fun actualizarUbicacion(nuevaUbicacion: LatLng) {
         ubicacionSeleccionada = nuevaUbicacion
@@ -35,12 +34,7 @@ class MapaViewModel : ViewModel() {
                     val actual = LatLng(location.latitude, location.longitude)
                     actualizarUbicacion(actual)
                     onUbicacionObtenida(actual)
-                } else {
-                    mensajeEstado = "No se pudo obtener GPS; usa el mapa manualmente"
                 }
-            }
-            .addOnFailureListener {
-                mensajeEstado = "Error al leer GPS; selecciona un punto en el mapa"
             }
     }
 }

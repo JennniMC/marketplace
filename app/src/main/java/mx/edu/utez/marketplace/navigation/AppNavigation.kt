@@ -1,27 +1,26 @@
 package mx.edu.utez.marketplace.navigation
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.google.android.gms.maps.model.LatLng
+import mx.edu.utez.marketplace.ui.screens.HomeScreen
 import mx.edu.utez.marketplace.ui.screens.LoginScreen
 import mx.edu.utez.marketplace.ui.screens.MapaScreen
+import mx.edu.utez.marketplace.ui.screens.PublicarProductoScreen
 import mx.edu.utez.marketplace.viewmodel.LoginViewModel
+import mx.edu.utez.marketplace.viewmodel.ProductoViewModel
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     val loginViewModel: LoginViewModel = viewModel()
+    val productoViewModel: ProductoViewModel = viewModel()
 
     val startDestination = if (loginViewModel.haySesionActiva()) "home" else "login"
-    var ubicacionConfirmada by remember { mutableStateOf<LatLng?>(null) }
+    val usuarioId = loginViewModel.usuarioActual?.id ?: 0
+    val usuarioNombre = loginViewModel.usuarioActual?.nombre?.ifBlank { "Comprador" } ?: "Comprador"
 
     NavHost(
         navController = navController,
@@ -30,6 +29,7 @@ fun AppNavigation() {
         composable("login") {
             LoginScreen(
                 onLoginSuccess = {
+                    productoViewModel.cargarProductos()
                     navController.navigate("home") {
                         popUpTo("login") { inclusive = true }
                     }
@@ -39,57 +39,37 @@ fun AppNavigation() {
         }
 
         composable("home") {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Sesión activa en Marketplace",
-                    style = MaterialTheme.typography.headlineSmall
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = ubicacionConfirmada?.let {
-                        "Punto de entrega elegido:\nLat: %.4f, Lng: %.4f".format(it.latitude, it.longitude)
-                    } ?: "Aún no has seleccionado un punto de entrega",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = { navController.navigate("mapa") },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Abrir Mapa de Entrega")
+            HomeScreen(
+                usuarioActualId = usuarioId,
+                usuarioActualNombre = usuarioNombre,
+                productoViewModel = productoViewModel,
+                onNavegarPublicar = { navController.navigate("publicar") },
+                onCerrarSesion = {
+                    loginViewModel.cerrarSesion()
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
+                    }
                 }
+            )
+        }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedButton(
-                    onClick = {
-                        loginViewModel.cerrarSesion()
-                        ubicacionConfirmada = null
-                        navController.navigate("login") {
-                            popUpTo("home") { inclusive = true }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Cerrar sesión")
+        composable("publicar") {
+            PublicarProductoScreen(
+                vendedorId = usuarioId,
+                productoViewModel = productoViewModel,
+                onAbrirMapa = { navController.navigate("mapa") },
+                onProductoPublicado = { navController.popBackStack() },
+                onCancelar = {
+                    productoViewModel.limpiarFormulario()
+                    navController.popBackStack()
                 }
-            }
+            )
         }
 
         composable("mapa") {
             MapaScreen(
                 onUbicacionConfirmada = { latLng ->
-                    ubicacionConfirmada = latLng
+                    productoViewModel.coordenadaPendiente = latLng
                     navController.popBackStack()
                 },
                 onCancelar = {

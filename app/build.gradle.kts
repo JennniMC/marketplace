@@ -35,6 +35,7 @@ android {
     }
 }
 dependencies {
+    implementation("androidx.compose.material:material-icons-extended")
     // Navegación y ViewModel en Compose
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
@@ -48,6 +49,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
 // Coil 3 (igual que en su clase r4e)
+    implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
     implementation(platform(libs.androidx.compose.bom))
